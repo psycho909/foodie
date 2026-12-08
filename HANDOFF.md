@@ -49,9 +49,20 @@ SPEC.md / TICKETS.md
 - 「全台」= 任意座標即時查,不預先爬資料。距離在前端用精確座標重算(送 API 的座標已網格化以利快取)。
 - 位置不上傳伺服器(僅送網格化座標供查詢)。
 
+## 等待使用者提供(全部暫緩,2026-12-08)
+| 項目 | 狀態 | 拿到後要做的事 |
+|---|---|---|
+| Vercel `API_TOKEN` | 使用者尚未設定 | 依下方待辦 2 的路徑設定 → Redeploy → 使用者自行用 `curl.exe` 驗證,只回報 200/401,不貼 token |
+| 7-11 有效 `MID_V` | 使用者尚未取得;已答應之後教他 | 教學方式:攔使用者自己手機上 OpenPoint App 的連線(Charles 或 mitmproxy)取 `MID_V`;不反組譯 App。拿到後設為 Vercel 環境變數 `SEVEN_MID_V`,並補完 `seven.js` 的 `GetStoreDetail`。注意 `MID_V` 會過期 |
+| Msue 取資料方式 | 未確認,目前假設呼叫 JSON API | 若 Msue 是讀網頁或其他方式,需調整介面 |
+
+## 範圍變更紀錄
+- 「加入最愛」原不在 SPEC,使用者實作中途提出,已加入:門市卡片 ☆/★、「只看最愛」篩選、存在 localStorage(`foodie:favs`,key 為 `brand:storeId`),已實測持久化。
+- 價格篩選與折扣排序未做:端點無價格,全家折扣率單一,排序改為「距離」與「庫存多到少」。
+
 ## 待辦 / 下一步
 1. **接上 7-11**:取得有效 `MID_V`(攔 OpenPoint App 自身封包),設為環境變數 `SEVEN_MID_V`,補完 `seven.js` 的 `GetStoreDetail`(目前只做到門市清單,逐品項未實作)。
-2. **Vercel 環境變數**:專案已部署。待在 Vercel → Settings → Environment Variables 設 `API_TOKEN`(給 Msue 呼叫;設定後需 Redeploy 才生效)與 `SEVEN_MID_V`(選填)。
+2. **Vercel 環境變數(暫緩,使用者尚未設定)**:專案已部署。新版 Vercel 介面左側選單沒有獨立的「Environment Variables」,要從 Settings → Environments → 點「Production」那列進去,在該頁的 Environment Variables 區塊新增 `API_TOKEN`(給 Msue 呼叫)與 `SEVEN_MID_V`(選填)。設定後需到 Deployments → 最新一筆 ⋯ → Redeploy 才生效。驗證:帶 `x-api-token` 呼叫 `/api/items` 應回 200,錯 token 回 401。token 值不要貼進對話。
 3. **驗證待確認項**(標 NOT VERIFIED):
    - 全家搜尋半徑與門市數量上限;`periodType` 欄位意義未知。
    - FamilyMart 端點回傳是否**只含即期品**(假設是,因來源是友善地圖),未逐一比對 App。
