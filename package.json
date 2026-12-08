@@ -1,0 +1,13 @@
+{
+  "name": "foodie-expiring",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "即期食品查詢(全家友善食光；7-11 i珍食 預留)",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
