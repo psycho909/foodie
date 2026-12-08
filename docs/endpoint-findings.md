@@ -9,7 +9,9 @@
 - `info[]` 結構:大類(飯糰手卷、三明治沙拉等)→ `categories[]` → `products[]`(`code`、`name`、`qty`)。
 - 沒有價格、折扣、取餐時間欄位,與先前調查一致。`updateDate` 可作為「最後更新時間」來源。
 - CORS:回應 `Access-Control-Allow-Origin` 會回射請求的 Origin,且 `Allow-Credentials: true`。理論上瀏覽器可直連,但仍走自己的代理,以便快取並隱藏來源。
-- 未驗證:Vercel 雲端 IP 是否被擋;回傳門市數量上限與搜尋半徑;`ProjectCode` 是否長期有效。
+- Vercel 雲端 IP:**已驗證不被擋**(2026-12-08,https://foodie-lac-nine.vercel.app/api/items 回 64 間門市)。
+- 未驗證:回傳門市數量上限與搜尋半徑;`ProjectCode` 是否長期有效。
+- 7-11 另補充:`Alan-Cheng/Friendly-Cat` 的 Worker 以 `MALL_KEY`/`MID`/`GID` 用 AES-GCM 動態產生 `MID_V`,這三個機密來自 App 逆向,未採用。`taiwan-7-11` 寫死的 `MID_V` 已過期。第一版決定 7-11 停用。
 
 ## 7-11 實測結果(2026-12-08):不可用
 用參考專案公開的 `MID_V` 呼叫一次 `AccessToken`,回 `{"message":"登入憑證已過期","isSuccess":false}`。取不到 token,後續端點未測。

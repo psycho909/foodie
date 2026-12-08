@@ -15,6 +15,16 @@ v1 完成並通過本機瀏覽器實測。**全家可用,7-11 暫停(缺憑證)�
 - 安全:DOMPurify 處理所有外部字串(已驗證 `<img onerror>` 被清除)、`noindex` meta + `robots.txt` + `X-Robots-Tag`。
 - 本機實測結果:auth 401/401/200 正確;關鍵字「飯糰」「沙拉」篩選正確;地圖 markers 正常;最愛持久化正常;Console 無錯誤。
 
+## 線上部署(已驗證,2026-12-08)
+- 網址:https://foodie-lac-nine.vercel.app/ (Vercel,來源 GitHub `psycho909/foodie` 的 `main`,push 自動部署)。
+- 線上實測結果(實際執行,非推測):
+  - `/` 200;`/api/health` 200;`/robots.txt` 為 `Disallow: /`;回應標頭有 `X-Robots-Tag: noindex, nofollow`。
+  - `/api/items` 無 token 且非同源 → **401**;同源 → **200**,台北回傳 64 間門市(API),頁面顯示 32 間(去除無庫存/篩選後)。
+  - **全家端點沒有擋 Vercel 雲端 IP**(原本的未驗證風險已解除)。
+  - 邊緣快取生效:重複請求 `x-vercel-cache: HIT`,約 57 ms。
+  - 瀏覽器載入線上頁面:選縣市出清單、`DOMPurify` 與 `Leaflet` 載入、Console 無錯誤、7-11 顯示「暫無資料」。
+- 尚未驗證:帶 `API_TOKEN` 的呼叫(不確定 Vercel 是否已設此環境變數);手機真機定位(只測了縣市選單,瀏覽器窗格無法授權定位)。
+
 ## 檔案地圖
 ```
 api/items.js          主端點(合併、篩選、快取、授權)
@@ -41,9 +51,8 @@ SPEC.md / TICKETS.md
 
 ## 待辦 / 下一步
 1. **接上 7-11**:取得有效 `MID_V`(攔 OpenPoint App 自身封包),設為環境變數 `SEVEN_MID_V`,補完 `seven.js` 的 `GetStoreDetail`(目前只做到門市清單,逐品項未實作)。
-2. **部署 Vercel**:匯入 repo,設 `API_TOKEN`(給 Msue)與 `SEVEN_MID_V`(選填)。見 README。
+2. **Vercel 環境變數**:專案已部署。待在 Vercel → Settings → Environment Variables 設 `API_TOKEN`(給 Msue 呼叫;設定後需 Redeploy 才生效)與 `SEVEN_MID_V`(選填)。
 3. **驗證待確認項**(標 NOT VERIFIED):
-   - 全家端點是否擋 Vercel 雲端 IP(本機可用,雲端未測)。
    - 全家搜尋半徑與門市數量上限;`periodType` 欄位意義未知。
    - FamilyMart 端點回傳是否**只含即期品**(假設是,因來源是友善地圖),未逐一比對 App。
    - Msue 實際呼叫 API 的整合(假設走 JSON API,使用者未最終確認)。
