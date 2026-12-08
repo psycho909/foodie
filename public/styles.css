@@ -120,3 +120,19 @@ main { padding: 0 12px 24px; }
   .list-view { display: grid; grid-template-columns: 1fr 1fr; }
   .statusbar { max-width: 900px; margin: 0 auto; }
 }
+
+/* v1.1:行政區、地址、地圖重查、最愛匯出入 */
+.grow { flex: 1; min-width: 0; }
+.btn-small { min-height: 34px; padding: 5px 10px; font-size: .8rem; }
+.map-wrap { position: relative; }
+.map-search {
+  position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  z-index: 1000; box-shadow: 0 2px 8px rgba(0,0,0,.25);
+}
+.map-hint { margin: 6px 2px 0; font-size: .75rem; color: var(--muted); }
+.fav-jump { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 10px 14px; font-size: .88rem; }
+.fav-jump:empty { display: none; }
+.fav-jump p { margin: 0; color: var(--muted); }
+.fav-jump-title { margin-bottom: 6px !important; }
+.fav-jump-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-top: 1px dashed var(--line); }
+@media (min-width: 720px) { .fav-jump { grid-column: 1 / -1; } }

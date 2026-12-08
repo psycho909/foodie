@@ -25,7 +25,7 @@ const server = http.createServer(async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host}`);
     if (url.pathname.startsWith("/api/")) {
       const name = url.pathname.replace(/^\/api\//, "").replace(/\/$/, "");
-      const mod = await import(`./api/${name}.js`).catch(() => null);
+      const mod = /^[a-z0-9-]+$/.test(name) ? await import(`./api/${name}.js`).catch(() => null) : null;
       if (!mod?.default) {
         res.statusCode = 404;
         res.end(JSON.stringify({ error: "not found" }));

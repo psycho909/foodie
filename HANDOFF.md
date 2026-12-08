@@ -15,6 +15,17 @@ v1 完成並通過本機瀏覽器實測。**全家可用,7-11 暫停(缺憑證)�
 - 安全:DOMPurify 處理所有外部字串(已驗證 `<img onerror>` 被清除)、`noindex` meta + `robots.txt` + `X-Robots-Tag`。
 - 本機實測結果:auth 401/401/200 正確;關鍵字「飯糰」「沙拉」篩選正確;地圖 markers 正常;最愛持久化正常;Console 無錯誤。
 
+## v1.1 修正(2026-12-08,回饋清單 P0–P2)
+- **P0 查不到整區**:全家端點單次只回約 1 km 內門市(實測 maxDist ≈ 990 m)。`/api/items` 新增 `radius`(公尺,預設 1000、上限 4000),>1000 時以蜂巢格點(間距 1600 m)多次查詢、合併去重,並只保留半徑內門市;函式內每格點記憶體快取 5 分鐘。實測三重中心半徑 3.5 km → 226 間,約 2.9 秒。
+- **P0 行政區選單**:`public/data/districts.json`(22 縣市、368 個鄉鎮市區;中心與範圍半徑由 Nominatim 邊界框預先算好)。選行政區以 `min(區範圍×0.9, 4 km)` 查整區;只選縣市則查縣市中心 1.5 km。
+- **P0 店名搜尋**:關鍵字同時比對品名、店名、地址;店名/地址命中時保留整店品項(前端與 API `q` 一致)。「力行」可查到全家三重力行店。
+- **P0 地圖重查**:使用者拖曳/縮放/點地圖後出現「🔍 搜尋此區域」,以畫面中心、到最近邊緣距離為半徑重查,保持目前視野;查詢範圍以淡藍圓圈顯示。
+- **P1 定位失敗備案**:新增「地址或地標」輸入 → `GET /api/geocode?q=`(轉接 OSM Nominatim,限台灣,同樣需授權,邊緣快取 30 天)。另可在地圖點選中心。
+- **P1 網址參數**:支援 `?lat=&lng=&r=&q=&brand=`,每次查詢以 `replaceState` 寫回網址(定位來源只寫網格化座標)。
+- **P2 7-11「暫無資料」**:原因確認是 Vercel/本機未設 `SEVEN_MID_V`,不是端點掛掉;提示改為「7-11:尚未接上(缺 i珍食 憑證)」。仍待使用者提供憑證。
+- **P2 最愛跨裝置**:「分享最愛」複製 `?favs=brand:id@lat,lng~店名;...` 連結,開啟時詢問是否匯入;「匯入」可貼連結或代碼。最愛改存 `foodie:favs2`(含店名/座標,舊 `foodie:favs` 自動轉換並同步寫回)。勾「只看最愛」時,不在目前範圍的最愛會列出並可「前往」。
+- 本機:此機器 3000 埠被 Windows 保留(EACCES),改用 `PORT=5173 node server.js`。
+
 ## 線上部署(已驗證,2026-12-08)
 - 網址:https://foodie-lac-nine.vercel.app/ (Vercel,來源 GitHub `psycho909/foodie` 的 `main`,push 自動部署)。
 - 線上實測結果(實際執行,非推測):
@@ -29,6 +40,8 @@ v1 完成並通過本機瀏覽器實測。**全家可用,7-11 暫停(缺憑證)�
 ```
 api/items.js          主端點(合併、篩選、快取、授權)
 api/health.js         健康檢查
+api/geocode.js        地址/地標 → 座標(Nominatim 轉接)
+api/_lib/geo.js       距離、蜂巢格點、限並行
 api/_lib/family.js    全家轉接器(可用)
 api/_lib/seven.js     7-11 轉接器(預留,需 SEVEN_MID_V)
 api/_lib/auth.js      token / 同源授權
@@ -37,6 +50,7 @@ public/index.html     頁面
 public/app.js         前端邏輯(查詢/篩選/地圖/最愛)
 public/styles.css     樣式(手機優先)
 public/data/city-centers.json  22 縣市中心座標(拒絕定位時用)
+public/data/districts.json     368 鄉鎮市區中心座標與範圍半徑
 public/robots.txt
 vercel.json           X-Robots-Tag 標頭
 docs/endpoint-findings.md  端點驗證紀錄
@@ -71,6 +85,6 @@ SPEC.md / TICKETS.md
 
 ## 怎麼跑 / 怎麼測
 ```bash
-node server.js   # http://localhost:3000
+node server.js   # http://localhost:3000(3000 被佔用時:PORT=5173 node server.js)
 ```
 瀏覽器選「臺北市」即可看到資料(定位在無 HTTPS/權限環境可能不作用,用縣市選單測)。

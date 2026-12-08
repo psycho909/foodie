@@ -25,15 +25,19 @@
   <section class="controls" aria-label="搜尋條件">
     <div class="row">
       <button id="btn-locate" class="btn btn-primary" type="button">📍 用我的位置</button>
-      <label class="city-wrap">
-        <span class="sr-only">選擇縣市</span>
-        <select id="city-select" aria-label="選擇縣市">
-          <option value="">或選擇縣市…</option>
-        </select>
-      </label>
+      <select id="city-select" class="grow" aria-label="選擇縣市">
+        <option value="">縣市…</option>
+      </select>
+      <select id="district-select" class="grow" aria-label="選擇行政區" disabled>
+        <option value="">行政區…</option>
+      </select>
     </div>
+    <form id="place-form" class="row" autocomplete="off">
+      <input id="place" class="grow" type="search" placeholder="輸入地址或地標,例如 三重力行路、台北車站" aria-label="地址或地標" />
+      <button class="btn" type="submit">前往</button>
+    </form>
     <div class="row">
-      <input id="keyword" type="search" inputmode="search" placeholder="搜尋品名,例如 飯糰、沙拉" aria-label="搜尋品名" />
+      <input id="keyword" type="search" inputmode="search" placeholder="篩選品名或店名,例如 飯糰、力行" aria-label="篩選品名或店名" />
     </div>
     <div class="row filters">
       <label>品牌
@@ -53,6 +57,8 @@
         <input type="checkbox" id="only-fav" />
         <span>⭐ 只看最愛</span>
       </label>
+      <button id="btn-fav-export" class="btn btn-small" type="button" title="複製含最愛清單的連結,可在其他裝置開啟匯入">分享最愛</button>
+      <button id="btn-fav-import" class="btn btn-small" type="button" title="貼上最愛連結或代碼匯入">匯入</button>
       <div class="view-toggle" role="tablist" aria-label="檢視切換">
         <button id="tab-list" class="toggle active" role="tab" aria-selected="true" type="button">清單</button>
         <button id="tab-map" class="toggle" role="tab" aria-selected="false" type="button">地圖</button>
@@ -61,13 +67,17 @@
   </section>
 
   <section class="statusbar" aria-live="polite">
-    <span id="status-text">尚未查詢。按「用我的位置」或選擇縣市開始。</span>
+    <span id="status-text">尚未查詢。按「用我的位置」、選擇縣市/行政區,或輸入地址開始。</span>
     <span id="brand-status"></span>
   </section>
 
   <main>
     <div id="list-view" class="list-view"></div>
-    <div id="map-view" class="map-view" hidden></div>
+    <div id="map-wrap" class="map-wrap" hidden>
+      <div id="map-view" class="map-view"></div>
+      <button id="btn-search-area" class="btn btn-primary map-search" type="button" hidden>🔍 搜尋此區域</button>
+      <p class="map-hint">拖曳或點地圖移動中心,再按「搜尋此區域」</p>
+    </div>
   </main>
 
   <footer class="foot">
