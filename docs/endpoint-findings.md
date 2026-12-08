@@ -17,6 +17,15 @@
 用參考專案公開的 `MID_V` 呼叫一次 `AccessToken`,回 `{"message":"登入憑證已過期","isSuccess":false}`。取不到 token,後續端點未測。
 結論:該 `MID_V` 已失效。取得新的 `MID_V` 需要從 7-11 App 擷取,依先前約定不做;第一版先只上全家,7-11 顯示「暫無資料」。
 
+## 7-11 以使用者自備 MID_V 實測(2026-12-08):仍不可用,決定維持停用
+以使用者從自己手機 OpenPoint App i珍食 攔到的有效 `MID_V` 測試(憑證只存在本機 `.env.local`,未 commit,測完已刪):
+- `POST /Auth/FrontendAuth/AccessToken?mid_v=<有效值>` → **200、isSuccess=true**,可取得 token。`MID_V` 本身有效。
+- 但這個 token **不是**查門市要用的那種:它的 claims 是 `{user, iss:"ilf", aud:"https://www.mywebsite.com"}`、效期 24h。
+- App 實際查門市用的是**另一種 member token**:claims `{group_member_identifier, member_identifier, jti, iss:"iLoveFood", aud:"iLoveFoodWeb"}`、**效期僅 10 分鐘**。
+- 用 `AccessToken` 回的 token 去打門市端點(`Master/FrontendStore/GetStoreListByGeoLocation` 與 `Search/FrontendStoreItemStock/GetNearbyStoreList`,query 與 header 兩種帶法、三種 body 皆試)→ **一律 401**。
+- 從攔截封包看,App 流程是 `GET /home?mid_v=...` 載入網頁後,於網頁/App 內部換到上述 member token,再呼叫 API。此換發步驟綁在 App 內部邏輯,無法只靠一個固定 `MID_V` 在伺服器端重現。
+- **結論**:光有 `MID_V` 不足以在伺服器查 7-11。要自動化只能還原 App 內部換發邏輯(等同 Friendly-Cat 的動態 `MID_V` 做法),專案已決定不做。**7-11 維持停用**,頁面顯示「尚未接上(缺 i珍食 憑證)」。下次接手不必再試固定 `MID_V` 這條路。
+
 ## 7-11 `lovefood.openpoint.com.tw` — 原先計畫(保留供參考)
 - 流程:`POST /Auth/FrontendAuth/AccessToken?mid_v=<MID_V>` 取 token,再 `POST /Search/FrontendStoreItemStock/GetNearbyStoreList?token=`。
 - 需要 `MID_V`。參考專案 `tbdavid2019/taiwan-7-11` 在原始碼中寫死了一組,另有註解說會過期。

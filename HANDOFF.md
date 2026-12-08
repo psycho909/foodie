@@ -67,7 +67,7 @@ SPEC.md / TICKETS.md
 | 項目 | 狀態 | 拿到後要做的事 |
 |---|---|---|
 | Vercel `API_TOKEN` | 使用者尚未設定 | 依下方待辦 2 的路徑設定 → Redeploy → 使用者自行用 `curl.exe` 驗證,只回報 200/401,不貼 token |
-| 7-11 有效 `MID_V` | 使用者尚未取得;已答應之後教他 | 教學方式:攔使用者自己手機上 OpenPoint App 的連線(Charles 或 mitmproxy)取 `MID_V`;不反組譯 App。拿到後設為 Vercel 環境變數 `SEVEN_MID_V`,並補完 `seven.js` 的 `GetStoreDetail`。注意 `MID_V` 會過期 |
+| 7-11 | **已實測,此路不通** | 使用者 2026-12-08 提供有效 `MID_V`,實測:可換到 token,但那不是查門市用的 member token(App 內部另換,效期僅 10 分鐘),門市端點一律 401。光有 `MID_V` 無法在伺服器查 7-11。詳見 docs/endpoint-findings.md。決定維持停用,除非日後願意還原 App 內部換發邏輯(專案不做) |
 | Msue 取資料方式 | 未確認,目前假設呼叫 JSON API | 若 Msue 是讀網頁或其他方式,需調整介面 |
 
 ## 範圍變更紀錄
